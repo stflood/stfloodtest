@@ -31,7 +31,12 @@ function avatarHtml(avatar, size) {
   if (!avatar || avatar === '') {
     return '<div class="hdr-avatar-circle" style="width:' + size + 'px;height:' + size + 'px;font-size:' + Math.round(size * 0.5) + 'px;background:' + AVATAR_COLORS[0] + '">?</div>';
   }
-  if (avatar.indexOf('http') === 0) {
+  var isImage = avatar.indexOf('http') === 0 ||
+    avatar.indexOf('img/') === 0 ||
+    avatar.indexOf('./') === 0 ||
+    avatar.indexOf('/') === 0 ||
+    /\.(png|jpe?g|gif|webp|svg)$/i.test(avatar);
+  if (isImage) {
     return '<img class="hdr-avatar-img" src="' + esc(avatar) + '" style="width:' + size + 'px;height:' + size + 'px" alt="avatar">';
   }
   var idx = AVATAR_EMOJIS.indexOf(avatar);
@@ -122,11 +127,12 @@ function renderMustChangeBanner() {
 }
 
 function logout() {
-  if (currentUser && currentUser.token) {
+  if (currentUser && currentUser.token && String(currentUser.token).indexOf('test_token_') !== 0) {
     rpc('logout_user', { p_token: currentUser.token });
   }
   currentUser = null;
   clearSession();
+  try { sessionStorage.removeItem('stflood_access_ok'); sessionStorage.removeItem('stflood_access_user'); } catch (e) {}
   applyAuthState();
 }
 
@@ -297,6 +303,7 @@ function closeModalById(id) {
 /* ─── presence ─── */
 function heartbeatPresence() {
   if (!initSupabase() || !currentUser || !currentUser.token) return;
+  if (String(currentUser.token).indexOf('test_token_') === 0) return;
   rpc('heartbeat', { p_token: currentUser.token });
 }
 
@@ -361,24 +368,42 @@ async function uploadAvatar(file) {
 }
 
 /* ─── init ─── */
+function isTestSession(s) {
+  return !!(s && s.token && String(s.token).indexOf('test_token_') === 0);
+}
+
 async function initAuth() {
   if (!initSupabase()) { renderHdrAuth(); return; }
   buildModals();
   renderHdrAuth();
   var s = loadSession();
   if (s && s.token) {
-    var res = await rpc('validate_token', { p_token: s.token });
-    var d = res.data;
-    if (!res.error && d && !d.error && !d.blocked) {
+    if (isTestSession(s)) {
+      // Тестовая локальная сессия (создаётся через code.html / gate.js)
       currentUser = {
-        id: d.id, nick: d.nick, role: d.role || 'user',
-        avatar: d.avatar || '', description: d.description || '',
-        must_change_nick: !!d.must_change_nick,
+        id: s.id || 'test_user',
+        nick: s.nick || 'Тестер',
+        role: s.role || 'user',
+        avatar: s.avatar || '',
+        description: s.description || '',
+        must_change_nick: !!s.must_change_nick,
         token: s.token
       };
       saveSession();
     } else {
-      clearSession();
+      var res = await rpc('validate_token', { p_token: s.token });
+      var d = res.data;
+      if (!res.error && d && !d.error && !d.blocked) {
+        currentUser = {
+          id: d.id, nick: d.nick, role: d.role || 'user',
+          avatar: d.avatar || '', description: d.description || '',
+          must_change_nick: !!d.must_change_nick,
+          token: s.token
+        };
+        saveSession();
+      } else {
+        clearSession();
+      }
     }
   }
   renderHdrAuth();

@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
+  <script src="js/gate.js"></script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Профиль — St. Flood</title>
@@ -17,6 +18,10 @@
     <div class="header-title">St. Flood</div>
   </div>
   <div class="header-center">Сайт флуда St. Flood</div>
+  <div class="header-boards">
+    <a class="header-board-btn" href="doshka-pocheta.html" title="Доска почёта">Почёт</a>
+    <a class="header-board-btn" href="doshka-pozora.html" title="Доска позора">Позор</a>
+  </div>
   <div class="header-right" id="hdrAuth"></div>
 </header>
 <div class="sep"></div>
@@ -30,7 +35,9 @@
     <a href='index.html' class="active"><span class='ico'>🏠</span>Основное</a>
     <a href='links.html'><span class='ico'>🔗</span>Связи</a>
     <a href='admins.html'><span class='ico'>👑</span>Админы</a>
+    <a href='staff.html'><span class='ico'>🛠️</span>Стафф</a>
 <a href='users.html'><span class='ico'>👥</span>Пользователи</a>
+<a href='about.html'><span class='ico'>📌</span>Подробнее</a>
   </div>
   <div class="sidebar-user" id="sidebarUser"></div>
 
@@ -56,7 +63,6 @@
         </div>
         <div class="profile-actions">
           <button type="button" class="hdr-btn" id="profileEdit">Редактировать</button>
-          <button type="button" class="hdr-btn" id="profileChangePass">Сменить пароль</button>
         </div>
       </div>
 
@@ -87,20 +93,7 @@
     </div>
   </div>
 
-  <div class="support-modal" id="passModal">
-    <div class="support-modal-box">
-      <div class="support-modal-title">Сменить пароль</div>
-      <div class="support-modal-label">Старый пароль</div>
-      <input id="passOld" type="password" autocomplete="current-password">
-      <div class="support-modal-label">Новый пароль</div>
-      <input id="passNew" type="password" placeholder="Минимум 4 символа" autocomplete="new-password">
-      <div class="sup-close-error" id="passError"></div>
-      <div class="support-modal-btns">
-        <button class="support-btn support-btn-ghost" id="passCancel">Отмена</button>
-        <button class="support-btn support-btn-danger" id="passSave">Сменить</button>
-      </div>
-    </div>
-  </div>
+
 
 </div>
 
@@ -112,4 +105,9 @@
 <script src="js/menu.js"></script>
 </body>
 </html>
+
+
+
+
+
 

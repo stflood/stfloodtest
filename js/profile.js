@@ -3,6 +3,13 @@ var viewingNick = null; // если смотрим чужой профиль (?n
 var uploadedAvatarUrl = null;
 var origAvatar = '';
 
+// Кто может редактировать профиль в тестовой версии (меняй список под себя)
+var PROFILE_EDIT_ROLES = ['owner', 'co-owner'];
+
+function canEditProfile() {
+  return !!(currentUser && PROFILE_EDIT_ROLES.indexOf(currentUser.role) !== -1);
+}
+
 function onAuthChange() {
   renderProfilePage();
 }
@@ -57,8 +64,7 @@ async function renderProfilePage() {
     document.getElementById('profileSeen').textContent = currentUser.last_seen ? fmtDateTime(currentUser.last_seen) : '—';
     document.getElementById('profileDescription').textContent =
       (currentUser.description && currentUser.description.trim()) ? currentUser.description : 'Пока пусто...';
-    document.getElementById('profileEdit').style.display = '';
-    document.getElementById('profileChangePass').style.display = '';
+    document.getElementById('profileEdit').style.display = canEditProfile() ? '' : 'none';
   } else {
     document.getElementById('profileAvatar').innerHTML = avatarHtml(data.avatar, 120);
     document.getElementById('profileNick').textContent = data.nick;
@@ -69,7 +75,6 @@ async function renderProfilePage() {
     document.getElementById('profileDescription').textContent =
       (data.description && data.description.trim()) ? data.description : 'Пока пусто...';
     document.getElementById('profileEdit').style.display = 'none';
-    document.getElementById('profileChangePass').style.display = 'none';
   }
 }
 
@@ -109,7 +114,7 @@ function showEditError(msg) {
 }
 
 function openEditModal() {
-  if (!currentUser) return;
+  if (!currentUser || !canEditProfile()) return;
   origAvatar = currentUser.avatar || '';
   selectedAvatar = currentUser.avatar || '';
   uploadedAvatarUrl = null;
@@ -143,6 +148,22 @@ async function saveEdit() {
 
   if (nick.length < 2) { showEditError('Ник минимум 2 символа'); return; }
 
+  // Тестовая локальная сессия: сохраняем только локально
+  if (String(currentUser.token).indexOf('test_token_') === 0) {
+    currentUser.nick = nick;
+    currentUser.avatar = avatar;
+    currentUser.description = description;
+    currentUser.must_change_nick = false;
+    saveSession();
+    closeModalById('editModal');
+    renderHdrAuth();
+    renderSidebarUser();
+    renderMustChangeBanner();
+    renderProfilePage();
+    alert('Профиль сохранён (локально для теста)');
+    return;
+  }
+
   if (nick !== currentUser.nick) {
     var rn = await rpc('update_nick', { p_token: currentUser.token, p_new_nick: nick });
     if (rn.error || (rn.data && rn.data.error)) {
@@ -173,43 +194,10 @@ async function saveEdit() {
   alert('Профиль сохранён');
 }
 
-/* ─── change password ─── */
-function showPassError(msg) {
-  var e = document.getElementById('passError');
-  e.textContent = msg;
-  e.style.display = 'block';
-}
-
-function openPassModal() {
-  document.getElementById('passOld').value = '';
-  document.getElementById('passNew').value = '';
-  document.getElementById('passError').style.display = 'none';
-  openModalById('passModal');
-}
-
-async function savePass() {
-  var oldPass = document.getElementById('passOld').value;
-  var newPass = document.getElementById('passNew').value;
-  if (!oldPass) { showPassError('Введи старый пароль'); return; }
-  if (newPass.length < 4) { showPassError('Новый пароль минимум 4 символа'); return; }
-  var res = await rpc('change_password', {
-    p_token: currentUser.token,
-    p_old_password: oldPass,
-    p_new_password: newPass
-  });
-  var d = res.data;
-  if (res.error || (d && d.error)) { showPassError(d && d.error ? d.error : 'Ошибка'); return; }
-  closeModalById('passModal');
-  alert('Пароль изменён');
-}
-
 /* ─── listeners ─── */
 document.getElementById('profileEdit').addEventListener('click', openEditModal);
-document.getElementById('profileChangePass').addEventListener('click', openPassModal);
 document.getElementById('editAvatarFile').addEventListener('change', onFilePicked);
 document.getElementById('editCancel').addEventListener('click', function () { closeModalById('editModal'); });
 document.getElementById('editSave').addEventListener('click', saveEdit);
-document.getElementById('passCancel').addEventListener('click', function () { closeModalById('passModal'); });
-document.getElementById('passSave').addEventListener('click', savePass);
 
 initAuth().then(function () { renderProfilePage(); });

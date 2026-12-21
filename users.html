@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
+  <script src="js/gate.js"></script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Пользователи — St. Flood</title>
@@ -17,6 +18,10 @@
     <div class="header-title">St. Flood</div>
   </div>
   <div class="header-center">Сайт флуда St. Flood</div>
+  <div class="header-boards">
+    <a class="header-board-btn" href="doshka-pocheta.html" title="Доска почёта">Почёт</a>
+    <a class="header-board-btn" href="doshka-pozora.html" title="Доска позора">Позор</a>
+  </div>
   <div class="header-right" id="hdrAuth"></div>
 </header>
 <div class="sep"></div>
@@ -30,7 +35,9 @@
     <a href='index.html'><span class='ico'>🏠</span>Основное</a>
     <a href='links.html'><span class='ico'>🔗</span>Связи</a>
     <a href='admins.html'><span class='ico'>👑</span>Админы</a>
+    <a href='staff.html'><span class='ico'>🛠️</span>Стафф</a>
 <a href='users.html' class="active"><span class='ico'>👥</span>Пользователи</a>
+<a href='about.html'><span class='ico'>📌</span>Подробнее</a>
   </div>
   <div class="sidebar-user" id="sidebarUser"></div>
 
@@ -39,8 +46,10 @@
 
 <div class="content">
   <div class="users-panel">
-    <div class="users-panel-title">Зарегистрированные пользователи</div>
-    <div class="users-list" id="usersList"></div>
+    <div class="users-panel-title">Пользователи</div>
+    <div class="users-list" id="usersList">
+      <div class="users-loading">Скоро будет</div>
+    </div>
   </div>
 </div>
 
@@ -53,4 +62,9 @@
 <script src="js/menu.js"></script>
 </body>
 </html>
+
+
+
+
+
 

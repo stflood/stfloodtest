@@ -39,7 +39,33 @@ document.addEventListener('click', function (e) {
   }
 });
 
+function isTestToken() {
+  return !!(currentUser && currentUser.token && String(currentUser.token).indexOf('test_token_') === 0);
+}
+
+function testUsersFromGate() {
+  var codes = (window.STFLOOD_GATE && Array.isArray(window.STFLOOD_GATE.CODES)) ? window.STFLOOD_GATE.CODES : [];
+  return codes.map(function (u, i) {
+    return {
+      id: 'test_' + i + '_' + String(u.name || 'user').toLowerCase().replace(/[^a-z0-9а-яё]+/gi, '_'),
+      nick: u.name || 'Без имени',
+      role: u.role || 'user',
+      blocked: false,
+      must_change_nick: false,
+      avatar: u.avatar || '',
+      description: u.description || '',
+      last_seen: new Date().toISOString(),
+      created_at: new Date().toISOString()
+    };
+  });
+}
+
 async function loadAll() {
+  if (isTestToken()) {
+    adminUsers = testUsersFromGate();
+    renderCards();
+    return;
+  }
   await refreshPresence();
   adminUsers = await adminListUsers();
   if (!adminUsers || !adminUsers.length) adminUsers = [];
@@ -133,30 +159,63 @@ async function onAdminAction(btn) {
   var id = btn.getAttribute('data-id');
   var r;
 
+  // Тестовый режим: локальные действия без Supabase
+  if (isTestToken()) {
+    var u = adminUsers.find(function (x) { return x.id === id; });
+    if (!u) return;
+    if (act === 'del') {
+      if (!confirm('Точно удалить аккаунт?')) return;
+      adminUsers = adminUsers.filter(function (x) { return x.id !== id; });
+      renderCards();
+      return;
+    } else if (act === 'block') {
+      var blockNow = !u.blocked;
+      if (!confirm(blockNow ? 'Заблокировать пользователя?' : 'Разблокировать?')) return;
+      u.blocked = blockNow;
+    } else if (act === 'setrole') {
+      var selEl = document.getElementById('roleSel');
+      if (!selEl) return;
+      var newRole = selEl.value;
+      if (!confirm('Выдать роль «' + roleLabel(newRole) + '» для ' + u.nick + '?')) return;
+      u.role = newRole;
+    } else if (act === 'fnick') {
+      var force = !u.must_change_nick;
+      if (force) {
+        if (!confirm('Отправить на смену ника? Этот игрок не сможет писать, пока не сменит ник.')) return;
+      } else {
+        if (!confirm('Отменить принудительную смену ника?')) return;
+      }
+      u.must_change_nick = force;
+    }
+    renderCards();
+    showUserActions(id);
+    return;
+  }
+
   if (act === 'del') {
     if (!confirm('Точно удалить аккаунт?')) return;
     r = await adminDeleteUser(id);
   } else if (act === 'block') {
-    var u = adminUsers.find(function (x) { return x.id === id; });
-    var blockNow = !u.blocked;
-    if (!confirm(blockNow ? 'Заблокировать пользователя?' : 'Разблокировать?')) return;
-    r = await adminSetBlock(id, blockNow);
-  } else if (act === 'setrole') {
-    var selEl = document.getElementById('roleSel');
-    if (!selEl) return;
-    var newRole = selEl.value;
     var u2 = adminUsers.find(function (x) { return x.id === id; });
-    if (!confirm('Выдать роль «' + roleLabel(newRole) + '» для ' + u2.nick + '?')) return;
-    r = await adminSetRole(id, newRole);
-  } else if (act === 'fnick') {
+    var blockNow2 = !u2.blocked;
+    if (!confirm(blockNow2 ? 'Заблокировать пользователя?' : 'Разблокировать?')) return;
+    r = await adminSetBlock(id, blockNow2);
+  } else if (act === 'setrole') {
+    var selEl2 = document.getElementById('roleSel');
+    if (!selEl2) return;
+    var newRole2 = selEl2.value;
     var u3 = adminUsers.find(function (x) { return x.id === id; });
-    var force = !u3.must_change_nick;
-    if (force) {
+    if (!confirm('Выдать роль «' + roleLabel(newRole2) + '» для ' + u3.nick + '?')) return;
+    r = await adminSetRole(id, newRole2);
+  } else if (act === 'fnick') {
+    var u4 = adminUsers.find(function (x) { return x.id === id; });
+    var force2 = !u4.must_change_nick;
+    if (force2) {
       if (!confirm('Отправить на смену ника? Этот игрок не сможет писать, пока не сменит ник.')) return;
     } else {
       if (!confirm('Отменить принудительную смену ника?')) return;
     }
-    r = await adminForceNick(id, force);
+    r = await adminForceNick(id, force2);
   }
 
   if (r && (r.error || (r.data && r.data.error))) {
