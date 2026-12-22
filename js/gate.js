@@ -140,7 +140,12 @@
           return { error: 'Ошибка проверки кода' };
         }
         var data = res.data;
-        if (data && data.error) return { error: data.error };
+        if (data && data.error) {
+          // Если в БД кода нет, но он есть в локальном запасном списке — пускаем
+          var localFallback = findByCode(code);
+          if (localFallback) return localFallback;
+          return { error: data.error };
+        }
         if (data && data.ok) return data;
       } catch (e) {
         // сеть/клиент недоступны — fallback на локальный список
