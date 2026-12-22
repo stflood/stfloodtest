@@ -290,6 +290,10 @@ body.menu-open .sidebar { transform: translateX(0); }
   margin: 0 auto;
   background: #000;
 }
+.dobro-block.big { grid-column: 1 / -1; }
+.dobro-block.big img { height: 280px; }
+.dobro-block.dobro-tall { grid-row: span 2; }
+.dobro-block.dobro-tall img { height: calc(100% - 34px); min-height: 596px; }
 #cults .ph {
   display: block;
   max-width: 100%;
@@ -2274,3 +2278,60 @@ body::after {
   .header-board-btn { font-size: 10px; padding: 4px 8px; }
 }
 
+
+
+
+/* ===== extra responsive (phones/tablets) ===== */
+@media (max-width: 1100px) {
+  .content { padding: 22px 16px; }
+  .good-row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .profile-cols { grid-template-columns: 1fr; gap: 20px; }
+}
+
+@media (max-width: 900px) {
+  .header { flex-wrap: wrap; gap: 10px; padding: 10px 12px; }
+  .header-left { min-width: 0; }
+  .header-center {
+    order: 3;
+    width: 100%;
+    margin-left: 0;
+    text-align: left;
+    font-size: 12px;
+  }
+  .header-boards {
+    margin-left: auto;
+    flex-direction: row;
+    gap: 6px;
+  }
+  .header-right { margin-left: 0; }
+  .content { padding: 16px 12px; }
+  .good-row { grid-template-columns: 1fr; }
+  .dobro-block { padding: 12px; }
+  .admins-row { gap: 16px; }
+  .admin { width: min(320px, 100%); }
+  .admin img { width: 100%; height: 220px; }
+  .profile-panel, .admin-panel, .users-panel, .ach-form-box, .ach-card {
+    padding: 16px 12px;
+  }
+  .users-row { flex-wrap: wrap; gap: 8px; }
+  .users-row-meta { margin-left: 0; width: 100%; }
+  .admin-user-head { flex-direction: column; align-items: flex-start; }
+  .admin-user-actions { flex-wrap: wrap; }
+  .sup-body { flex-direction: column; }
+  .sup-requests { width: 100%; min-width: 0; max-width: none; }
+}
+
+@media (max-width: 600px) {
+  .header-title { font-size: 18px; }
+  .header-avatar { width: 34px; height: 34px; }
+  .header-board-btn { font-size: 9px; padding: 4px 7px; }
+  .header-boards { width: 100%; justify-content: flex-start; margin-left: 0; }
+  .cap, .users-panel-title, .admins-title { font-size: 18px; letter-spacing: 1px; }
+  .cult-name { font-size: 20px; }
+  .cults-btn { font-size: 16px; padding: 12px; }
+  .link-card { padding: 14px; font-size: 16px; }
+  .profile-avatar .hdr-avatar-circle,
+  .profile-avatar .hdr-avatar-img { width: 96px !important; height: 96px !important; }
+  .admin-card { width: 100%; }
+  .code-wrap { margin: 20px auto; }
+}
