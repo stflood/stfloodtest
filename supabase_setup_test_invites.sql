@@ -1,5 +1,5 @@
 -- ============================================================
--- TEST: одноразовые инвайт-коды для тестового входа
+-- TEST: инвайт-коды для тестового входа (действуют 1 день)
 -- Выполни в Supabase SQL Editor
 -- ============================================================
 
@@ -13,6 +13,7 @@ create table if not exists public.test_invites (
   description text not null default '',
   active boolean not null default true,
   used_at timestamptz,
+  expires_at timestamptz not null default (now() + interval '1 day'),
   created_at timestamptz default now()
 );
 
@@ -22,7 +23,7 @@ alter table public.test_invites enable row level security;
 drop policy if exists "test_invites_none" on public.test_invites;
 create policy "test_invites_none" on public.test_invites for all using (false) with check (false);
 
--- Проверка/использование инвайта (одноразовый)
+-- Проверка инвайта (действует до expires_at, можно отключить/удалить вручную)
 create or replace function public.redeem_test_invite(p_code text)
 returns json
 security definer set search_path = public
@@ -45,12 +46,13 @@ begin
   if not v_invite.active then
     return json_build_object('error', 'Код отключён');
   end if;
-  if v_invite.used_at is not null then
-    return json_build_object('error', 'Код уже использован');
+  if v_invite.expires_at is not null and v_invite.expires_at < now() then
+    return json_build_object('error', 'Срок действия кода истёк');
   end if;
 
+  -- отмечаем первое использование, но не блокируем (код действует весь срок)
   update public.test_invites
-  set used_at = now(), active = false
+  set used_at = coalesce(used_at, now())
   where id = v_invite.id;
 
   return json_build_object(
@@ -64,11 +66,17 @@ begin
 end;
 $$ language plpgsql;
 
--- ПРИМЕР: создать одноразовый инвайт (меняй значения и запускай)
--- insert into public.test_invites (code, name, role, role_title, avatar, description)
--- values ('INVITE-TEST-001', 'Имя', 'tester', 'Тестер', 'img/avatar.jpg', 'Тестовый аккаунт');
+-- ПРИМЕР: создать инвайт на 1 день (покажет код)
+-- insert into public.test_invites (code, name, role, role_title, avatar, description, expires_at)
+-- values (
+--   'TEST-' || upper(substr(md5(random()::text || clock_timestamp()::text), 1, 10)),
+--   'Имя тестера', 'tester', 'Тестер', 'img/avatar.jpg', 'Тестовый аккаунт',
+--   now() + interval '1 day'
+-- )
+-- returning code, expires_at;
 
--- ПРИМЕР: сгенерировать случайный одноразовый код
--- insert into public.test_invites (code, name, role, role_title, avatar, description)
--- values ('TEST-' || upper(substr(md5(random()::text || clock_timestamp()::text), 1, 10)), 'Тестер', 'tester', 'Тестер', 'img/avatar.jpg', 'Тестовый аккаунт')
--- returning code;
+-- ОТКЛЮЧИТЬ код в любой момент:
+-- update public.test_invites set active = false where code = 'ТВОЙ-КОД';
+
+-- УДАЛИТЬ код в любой момент:
+-- delete from public.test_invites where code = 'ТВОЙ-КОД';
