@@ -24,6 +24,11 @@
     return false;
   }
 
+  function inHtmlDir() {
+    var p = location.pathname.replace(/\\\\/g,'/').toLowerCase();
+    return p.indexOf('/html/') !== -1;
+  }
+
   function isCodePage() {
     var p = location.pathname.toLowerCase();
     return p.endsWith('/code.html') || p === '/code.html' || p.endsWith('code.html');
@@ -103,10 +108,10 @@
     if (isCodePage()) return;
     if (unlocked()) return;
     try { sessionStorage.setItem('stflood_return_to', location.href); } catch (e) {}
-    var target = 'code.html';
+    var target = inHtmlDir() ? 'code.html' : 'html/code.html';
     try {
       var base = location.pathname.replace(/[^\/]*$/, '');
-      target = base + 'code.html';
+      target = inHtmlDir() ? (base + 'code.html') : (base + 'html/code.html');
     } catch (e) {}
     try {
       document.documentElement.style.background = '#000';
@@ -168,12 +173,16 @@
     redeemInvite: redeemInvite,
     unlock: function (entry) { return saveUser(entry || { name: '', role: '', roleTitle: '' }); },
     goNext: function () {
-      var back = 'index.html';
+      var back = inHtmlDir() ? '../index.html' : 'index.html';
       try {
         var saved = sessionStorage.getItem('stflood_return_to');
         if (saved) {
           var u = new URL(saved, location.href);
-          if (u.origin === location.origin) back = u.pathname.split('/').pop() || 'index.html';
+          if (u.origin === location.origin) {
+            // if saved points to code page, fall back to index
+            if (/code\.html(\?|#|$)/i.test(u.pathname)) back = inHtmlDir() ? '../index.html' : 'index.html';
+            else back = saved;
+          }
         }
       } catch (e) {}
       location.replace(back);
@@ -182,3 +191,6 @@
 
   lockAndRedirect();
 })();
+
+
+

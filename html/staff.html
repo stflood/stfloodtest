@@ -1,13 +1,13 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-  <script src="js/gate.js"></script>
+  <script src="../js/gate.js"></script>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Стафф сайта — St. Flood</title>
-  <link rel="icon" href="img/avatar.jpg">
-  <script src="js/theme.js"></script>
-  <link rel="stylesheet" href="css/style.css">
+  <link rel="icon" href="../img/avatar.jpg">
+  <script src="../js/theme.js"></script>
+  <link rel="stylesheet" href="../css/style.css">
   <style>
     .staff-tree { display: flex; flex-direction: column; align-items: center; gap: 14px; margin-top: 10px; }
     .staff-level { width: 100%; display: flex; justify-content: center; gap: 24px; flex-wrap: wrap; }
@@ -48,13 +48,14 @@
 <header class="header">
   <div class="header-left">
     <button type="button" class="menu-toggle" id="menuToggle" title="Открыть меню">☰</button>
-    <img class="header-avatar" src="img/avatar.jpg" alt="avatar">
+    <img class="header-avatar" src="../img/avatar.jpg" alt="avatar">
     <div class="header-title">St. Flood</div>
   </div>
   <div class="header-center">Сайт флуда St. Flood</div>
   <div class="header-boards">
     <a class="header-board-btn" href="doshka-pocheta.html" title="Доска почёта">Почёт</a>
     <a class="header-board-btn" href="doshka-pozora.html" title="Доска позора">Позор</a>
+    <a class="header-board-btn" href="https://stflood.github.io/cataclismo/" target="_blank" rel="noopener" title="Портфолио Cataclismo">Портфолио</a>
   </div>
   <div class="header-right" id="hdrAuth"></div>
 </header>
@@ -66,7 +67,7 @@
   <div class="sidebar-logo">St. Flood</div>
   <div class="sidebar-center">Навигация</div>
   <div class="tabs">
-    <a href="index.html"><span class="ico">🏠</span>Основное</a>
+    <a href="../index.html"><span class="ico">🏠</span>Основное</a>
     <a href="links.html"><span class="ico">🔗</span>Связи</a>
     <a href="admins.html"><span class="ico">👑</span>Админы</a>
     <a href="staff.html" class="active"><span class="ico">🛠️</span>Стафф сайта</a>
@@ -89,7 +90,7 @@
         <div class="admin-num">I</div>
         <div class="admin-name">The Last Couteaux</div>
         <div class="admin-role">Владелец</div>
-        <img src="img/tlcava.png" alt="The Last Couteaux">
+        <img src="../img/tlcava.png" alt="The Last Couteaux">
       </div>
     </div>
 
@@ -101,7 +102,7 @@
         <div class="admin-num">II</div>
         <div class="admin-name">—</div>
         <div class="admin-role">Совладелец</div>
-        <img src="img/avatar.jpg" alt="Совладелец">
+        <img src="../img/avatar.jpg" alt="Совладелец">
       </div>
     </div>
 
@@ -113,7 +114,7 @@
         <div class="admin-num">III</div>
         <div class="admin-name">—</div>
         <div class="admin-role">Главный помощник</div>
-        <img src="img/avatar.jpg" alt="Главный помощник">
+        <img src="../img/avatar.jpg" alt="Главный помощник">
       </div>
     </div>
 
@@ -125,7 +126,7 @@
         <div class="admin-num">IV</div>
         <div class="admin-name">—</div>
         <div class="admin-role">Главный тестер</div>
-        <img src="img/avatar.jpg" alt="Главный тестер">
+        <img src="../img/avatar.jpg" alt="Главный тестер">
       </div>
     </div>
 
@@ -137,7 +138,7 @@
         <div class="admin-num">V</div>
         <div class="admin-name">—</div>
         <div class="admin-role">Помощник главного тестера</div>
-        <img src="img/avatar.jpg" alt="Помощник главного тестера">
+        <img src="../img/avatar.jpg" alt="Помощник главного тестера">
       </div>
     </div>
 
@@ -149,7 +150,7 @@
         <div class="admin-num">VI</div>
         <div class="admin-name">—</div>
         <div class="admin-role">Тестер</div>
-        <img src="img/avatar.jpg" alt="Тестер">
+        <img src="../img/avatar.jpg" alt="Тестер">
       </div>
     </div>
 
@@ -157,13 +158,15 @@
 
 </div>
 
-<script src="js/config.js"></script>
-<script src="js/vendor/supabase.min.js"></script>
-<script src="js/auth.js"></script>
+<script src="../js/config.js"></script>
+<script src="../js/vendor/supabase.min.js"></script>
+<script src="../js/auth.js"></script>
 <script>initAuth();</script>
-<script src="js/menu.js"></script>
+<script src="../js/menu.js"></script>
 </body>
 </html>
+
+
 
 
 
